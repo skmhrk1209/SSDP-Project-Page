@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Stochastic Signed Distance Processes</title>
+  <meta name="description" content="The project page of &quot;Stochastic Signed Distance Processes&quot; [TMLR 2026]">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Stochastic Signed Distance Processes">
+  <meta property="og:description" content="The project page of &quot;Stochastic Signed Distance Processes&quot; [TMLR 2026]">
+  <meta property="og:url" content="https://hirokisakuma.com/SSDP-Project-Page/">
+  <meta property="og:image" content="https://hirokisakuma.com/SSDP-Project-Page/assets/visualizer/dtu-4x/teaser.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/libertinus-serif@5.3.1/400.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/libertinus-serif@5.3.1/400-italic.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/libertinus-serif@5.3.1/700.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/libertinus-serif@5.3.1/700-italic.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="viewer.js" defer></script>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Stochastic Signed Distance Processes</h1>
+      <p>Hiroki Sakuma and Masatoshi Okutomi</p>
+      <p><strong>Transactions on Machine Learning Research (TMLR), 2026</strong></p>
+      <nav>
+        <a href="https://arxiv.org/abs/2606.20856">arXiv</a> |
+        <a href="https://openreview.net/forum?id=JSftvBX0lg">OpenReview</a> |
+        <a href="https://jmlr.org/tmlr/papers/bib/JSftvBX0lg.bib">BibTeX</a> |
+        <a href="https://github.com/skmhrk1209/SSDP">Code</a>
+      </nav>
+    </header>
+
+    <section>
+      <img src="assets/visualizer/dtu-4x/teaser.png" alt="Meshes reconstructed by SSDP-Facto on the DTU dataset" width="1600" height="900">
+      <video src="assets/explainer/explainer.mp4" controls playsinline preload="metadata"></video>
+    </section>
+
+    <section>
+      <h2>Abstract</h2>
+      <p>
+        Multi-view surface reconstruction is a core problem in computer vision.
+        One prominent line of work represents the surface implicitly as a signed distance field (SDF), optimizing it based on the photometric loss between rendered and observed pixel colors.
+        These approaches typically employ SDF-based volume rendering to obtain a differentiable relaxation of discontinuous visibility along rays, thereby reducing reliance on silhouette supervision.
+        In this paper, we reformulate SDF-based volume rendering as probabilistic surface rendering, where each pixel color is modeled as a mixture distribution induced by the random first ray&ndash;surface intersection.
+        To this end, we introduce <em>Stochastic Signed Distance Processes</em> (SSDP), which model the SDF along each ray as a stochastic process, inducing a first-passage-time distribution for each ray.
+        We then derive the first-passage probability for each sampling interval based on Bayesian filtering, together with its practical approximation for parallel rendering.
+        We further show that NeuS, an existing SDF-based volume rendering method, arises as a special case of our formulation.
+        Experiments on the DTU and MobileBrick datasets demonstrate that our method outperforms baselines in both surface reconstruction and uncertainty quantification, supporting the effectiveness of our first-passage formulation.
+        Our code is available at <a href="https://github.com/skmhrk1209/SSDP">https://github.com/skmhrk1209/SSDP</a>.
+      </p>
+    </section>
+
+    <section>
+      <h2>Visualization Results</h2>
+      <h3>DTU</h3>
+      <div class="viewer" data-dataset="dtu-4x" data-scene="scan65"
+           data-scenes="scan24 scan37 scan40 scan55 scan63 scan65 scan69 scan83 scan97 scan105 scan106 scan110 scan114 scan118 scan122"></div>
+      <h3>MobileBrick</h3>
+      <div class="viewer" data-dataset="lego-1x" data-scene="colosseum"
+           data-scenes="aston audi beetles big_ben boat bridge cabin camera castle colosseum convertible ferrari jeep london_bus motorcycle porsche satellite space_shuttle"></div>
+    </section>
+
+    <section>
+      <h2>Evaluation Results</h2>
+      <h3>DTU</h3>
+      <p>
+        <strong>Bold</strong> indicates the best results per metric within each ray-budget group.
+        <sup>*</sup>Reproduced with the official implementation.
+        <sup>&dagger;</sup>Total number of rays sampled during training.
+        <sup>&Dagger;</sup>Training time measured on a single NVIDIA H100.
+        <sup>&sect;</sup>Peak GPU memory allocated during training.
+      </p>
+      <div class="table">
+        <table>
+          <thead>
+            <tr>
+              <th rowspan="3">Model</th>
+              <th rowspan="3">Rays<sup>&dagger;</sup> [M]</th>
+              <th rowspan="3">Time<sup>&Dagger;</sup> [h]</th>
+              <th rowspan="3">Mem.<sup>&sect;</sup> [GB]</th>
+              <th class="group" colspan="2">Surface Reconstruction</th>
+              <th class="group" colspan="4">Uncertainty Quantification</th>
+            </tr>
+            <tr>
+              <th class="group">Unmasked</th>
+              <th class="group">Masked</th>
+              <th rowspan="2">CRPS &darr;</th>
+              <th rowspan="2">MAE &darr;</th>
+              <th rowspan="2">ECE &darr;</th>
+              <th rowspan="2">Sharp. &darr;</th>
+            </tr>
+            <tr>
+              <th>CD &darr;</th>
+              <th>CD &darr;</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>NeuS</td><td>41</td><td>0.65</td><td>36.84</td><td>1.20</td><td>1.11</td><td>2.68</td><td>2.99</td><td>0.29</td><td>1.89</td></tr>
+            <tr class="separated"><td>NeuS-Facto</td><td>41</td><td>0.34</td><td>15.17</td><td>1.31</td><td>1.19</td><td>3.10</td><td>3.67</td><td>0.29</td><td>2.64</td></tr>
+            <tr><td>UNIS-Facto (C1)</td><td>41</td><td>0.34</td><td>15.17</td><td>1.34</td><td>1.23</td><td>3.03</td><td>3.53</td><td>0.28</td><td>2.31</td></tr>
+            <tr><td>UNIS-Facto (C2)</td><td>41</td><td>0.34</td><td>15.17</td><td>1.40</td><td>1.30</td><td>3.37</td><td>3.68</td><td>0.24</td><td>5.70</td></tr>
+            <tr><td>UNIS-Facto (C3)</td><td>41</td><td>0.34</td><td>15.17</td><td>1.32</td><td>1.22</td><td>3.11</td><td>3.63</td><td>0.29</td><td>2.28</td></tr>
+            <tr><td>OaV-Facto</td><td>41</td><td>0.35</td><td>15.17</td><td>1.49</td><td>1.33</td><td>4.35</td><td>5.55</td><td>0.34</td><td>4.14</td></tr>
+            <tr class="ours"><td>SSDP-Facto</td><td>41</td><td>0.38</td><td>15.18</td><td><strong>1.02</strong></td><td><strong>0.96</strong></td><td><strong>1.98</strong></td><td><strong>2.28</strong></td><td><strong>0.15</strong></td><td><strong>1.47</strong></td></tr>
+          </tbody>
+          <tbody>
+            <tr><td>NeuS</td><td>154</td><td>2.62</td><td>36.84</td><td>0.98</td><td>0.89</td><td>2.50</td><td>2.77</td><td>0.31</td><td>1.84</td></tr>
+            <tr><td>OaV<sup>*</sup></td><td>154</td><td>&mdash;</td><td>&mdash;</td><td>1.53</td><td>1.07</td><td>1.99</td><td>2.43</td><td><strong>0.10</strong></td><td>2.32</td></tr>
+            <tr class="separated"><td>NeuS-Facto</td><td>154</td><td>1.35</td><td>15.17</td><td>1.13</td><td>1.02</td><td>2.85</td><td>3.32</td><td>0.31</td><td>2.36</td></tr>
+            <tr><td>UNIS-Facto (C1)</td><td>154</td><td>1.35</td><td>15.17</td><td>1.12</td><td>1.05</td><td>2.79</td><td>3.22</td><td>0.30</td><td>2.03</td></tr>
+            <tr><td>UNIS-Facto (C2)</td><td>154</td><td>1.35</td><td>15.17</td><td>1.19</td><td>1.11</td><td>2.96</td><td>3.16</td><td>0.25</td><td>5.21</td></tr>
+            <tr><td>UNIS-Facto (C3)</td><td>154</td><td>1.35</td><td>15.17</td><td>1.16</td><td>1.03</td><td>2.85</td><td>3.28</td><td>0.30</td><td>2.02</td></tr>
+            <tr><td>OaV-Facto</td><td>154</td><td>1.44</td><td>15.17</td><td>1.25</td><td>1.10</td><td>4.62</td><td>5.79</td><td>0.36</td><td>4.03</td></tr>
+            <tr class="ours"><td>SSDP-Facto</td><td>154</td><td>1.55</td><td>15.18</td><td><strong>0.88</strong></td><td><strong>0.84</strong></td><td><strong>1.86</strong></td><td><strong>2.17</strong></td><td>0.17</td><td><strong>1.49</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h3>MobileBrick</h3>
+      <div class="table">
+        <table>
+          <thead>
+            <tr>
+              <th rowspan="3">Model</th>
+              <th class="group" colspan="6">Surface Reconstruction</th>
+              <th class="group" colspan="4">Uncertainty Quantification</th>
+            </tr>
+            <tr>
+              <th class="group" colspan="3">Unmasked</th>
+              <th class="group" colspan="3">Masked</th>
+              <th rowspan="2">CRPS &darr;</th>
+              <th rowspan="2">MAE &darr;</th>
+              <th rowspan="2">ECE &darr;</th>
+              <th rowspan="2">Sharp. &darr;</th>
+            </tr>
+            <tr>
+              <th>CD &darr;</th>
+              <th>F1@2.5 &uarr;</th>
+              <th>F1@5 &uarr;</th>
+              <th>CD &darr;</th>
+              <th>F1@2.5 &uarr;</th>
+              <th>F1@5 &uarr;</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>NeuS</td><td>6.28</td><td>0.68</td><td>0.85</td><td>6.10</td><td>0.69</td><td>0.86</td><td>4.62</td><td>5.16</td><td>0.28</td><td>2.77</td></tr>
+            <tr class="separated"><td>NeuS-Facto</td><td>5.64</td><td>0.70</td><td>0.87</td><td>5.53</td><td>0.70</td><td>0.88</td><td>4.46</td><td>5.61</td><td>0.24</td><td>4.77</td></tr>
+            <tr><td>UNIS-Facto (C1)</td><td>6.34</td><td>0.67</td><td>0.86</td><td>6.02</td><td>0.68</td><td>0.87</td><td>4.78</td><td>5.90</td><td>0.22</td><td>4.55</td></tr>
+            <tr><td>UNIS-Facto (C2)</td><td>5.27</td><td>0.68</td><td>0.87</td><td>5.42</td><td>0.68</td><td>0.87</td><td>4.29</td><td>5.47</td><td><strong>0.19</strong></td><td>10.50</td></tr>
+            <tr><td>UNIS-Facto (C3)</td><td>6.23</td><td>0.69</td><td>0.86</td><td>5.90</td><td>0.69</td><td>0.87</td><td>4.81</td><td>5.88</td><td>0.22</td><td>4.14</td></tr>
+            <tr><td>OaV-Facto</td><td>7.09</td><td>0.65</td><td>0.84</td><td>6.58</td><td>0.66</td><td>0.85</td><td>5.12</td><td>6.35</td><td>0.25</td><td>4.17</td></tr>
+            <tr class="ours"><td>SSDP-Facto</td><td><strong>4.97</strong></td><td><strong>0.72</strong></td><td><strong>0.89</strong></td><td><strong>4.90</strong></td><td><strong>0.72</strong></td><td><strong>0.89</strong></td><td><strong>4.17</strong></td><td><strong>4.56</strong></td><td>0.23</td><td><strong>1.80</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2>BibTeX</h2>
+      <pre><code>@article{
+    sakuma2026stochastic,
+    title={Stochastic Signed Distance Processes},
+    author={Hiroki Sakuma and Masatoshi Okutomi},
+    journal={Transactions on Machine Learning Research},
+    issn={2835-8856},
+    year={2026},
+    url={https://openreview.net/forum?id=JSftvBX0lg},
+    note={}
+}</code></pre>
+    </section>
+  </main>
+</body>
+</html>

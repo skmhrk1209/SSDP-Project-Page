@@ -1,0 +1,385 @@
+/*
+ * Every number follows one of these rules, so that none is picked by eye.
+ *
+ * - Lengths are 2^n or 1.5 * 2^n px: 1, 2, 4, 8, 16, 24, 32 and 48 (in rem, where 1rem is 16px, except lines).
+ * - Font sizes are multiples of 4px up to 24px and of 8px above, one for each role: 16, 20, 24, 32 and 40.
+ *   A line is 1.5 times as tall.
+ * - Fractions are halves and quarters.
+ * - Colors are black and dodgerblue, pure or mixed with white as in the tables of the paper (25% and 10%).
+ */
+:root {
+  --font-small: 1rem; /* 16px: buttons, the texts beside them on the videos, and code */
+  --font-body: 1.25rem; /* 20px */
+  --font-subheading: 1.5rem; /* 24px: subsection headings, and the lines under the title */
+  --font-heading: 2rem; /* 32px: section headings */
+  --font-title: 2.5rem; /* 40px */
+  --line-height: 1.5;
+
+  --gap-tight: 0.25rem; /* 4px: around the text of a button or a table cell */
+  --gap-inner: 0.5rem; /* 8px: within a component */
+  --gap-block: 1rem; /* 16px: between the parts of a component */
+  --gap-content: 1.5rem; /* 24px: between a heading and its content, and between contents */
+  --gap-subsection: 2rem; /* 32px: before a subsection */
+  --gap-section: 3rem; /* 48px: between sections */
+
+  --line-thin: 1px;
+  --line-thick: 2px;
+  --line-bar: 4px; /* the bar of a subsection heading */
+  --handle-size: 1rem; /* 16px: the handle of the divider */
+
+  --background: white;
+  --text: black;
+  --rule: color-mix(in srgb, var(--text) 25%, var(--background)); /* black!25 in the paper */
+  --accent: dodgerblue;
+  --highlight: color-mix(in srgb, var(--accent) 10%, var(--background)); /* DodgerBlue!10 in the paper */
+}
+
+/* ---- page ---- */
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+body {
+  background: var(--background);
+  color: var(--text);
+  font-family: "Libertinus Serif", serif;
+  font-size: var(--font-body);
+  line-height: var(--line-height);
+}
+
+/* The page is half the screen wide, but no narrower than the title and the tables, nor wider than the screen. */
+main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-section);
+  width: max-content;
+  min-width: 50%;
+  max-width: calc(100% - 2 * var(--gap-block));
+  margin: var(--gap-section) auto;
+}
+
+section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-content);
+}
+
+/* NOTE: Everything in the sections but the tables fills the page without an intrinsic width of its own
+   (a percentage minimum width counts as zero there), so that the max-content width of the page is that of
+   the widest of the title and the tables. */
+section > :not(.table) {
+  width: 0;
+  min-width: 100%;
+}
+
+img,
+video {
+  display: block;
+  height: auto;
+}
+
+/* A table, like a grid of scenes, is scrolled sideways where the screen is narrower than it. */
+.table,
+.scenes {
+  overflow-x: auto;
+}
+
+/* ---- texts ---- */
+
+header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-inner);
+  text-align: center;
+}
+
+h1 {
+  font-size: var(--font-title);
+}
+
+/* The lines under the title: the authors, the venue and the links. */
+header p,
+header nav {
+  font-size: var(--font-subheading);
+}
+
+/* A section heading is underlined across the page. */
+h2 {
+  padding-bottom: var(--gap-inner);
+  border-bottom: var(--line-thin) solid var(--rule);
+  font-size: var(--font-heading);
+}
+
+/* A subsection heading is marked with a bar on its left. */
+h3 {
+  padding-left: var(--gap-inner);
+  border-left: var(--line-bar) solid var(--text);
+  font-size: var(--font-subheading);
+}
+
+/* NOTE: The margin adds to the gap, so that a subsection is farther from the content before it. */
+section > * + h3 {
+  margin-top: calc(var(--gap-subsection) - var(--gap-content));
+}
+
+a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+pre {
+  padding: var(--gap-block);
+  border: var(--line-thin) solid var(--rule);
+  font-size: var(--font-small);
+  overflow-x: auto;
+}
+
+/* ---- viewers ---- */
+
+.viewer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-block);
+}
+
+.stage {
+  position: relative;
+  /* NOTE: Each view of the videos is 4:3. */
+  aspect-ratio: 4 / 3;
+  touch-action: pan-y;
+  user-select: none;
+}
+
+/* NOTE: The video is only the source of the canvas, but it stays in the page, transparent, so that browsers
+   keep decoding it. */
+.stage video,
+.stage canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.stage video {
+  opacity: 0;
+}
+
+.stage.loading canvas {
+  opacity: 0.5;
+}
+
+/* The divider is shown and dragged only while both methods are compared. */
+.stage.comparing {
+  cursor: ew-resize;
+}
+
+.stage:not(.comparing) .divider {
+  display: none;
+}
+
+.divider {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--split) * 100%);
+  width: var(--line-thick);
+  translate: -50%;
+  background: var(--text);
+  pointer-events: none;
+}
+
+.divider::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--handle-size);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border: var(--line-thick) solid var(--text);
+  border-radius: 50%;
+  background: var(--background);
+}
+
+/* The progress of a download is a box at the center of the video, as tall as a button and a quarter of
+   the video wide, which is filled from the left and shows the percentage. */
+.progress {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 25%;
+  translate: -50% -50%;
+  border: var(--line-thin) solid var(--accent);
+  border-radius: var(--gap-tight);
+  background: linear-gradient(to right, var(--accent) calc(var(--progress) * 100%), var(--background) 0);
+  font-size: var(--font-small);
+  text-align: center;
+  pointer-events: none;
+}
+
+.stage:not(.loading) .progress {
+  display: none;
+}
+
+/* NOTE: The text takes the inverse of the fill behind it, so that it shows on both parts of the box. */
+.progress span {
+  display: block;
+  padding: var(--gap-tight) 0;
+  background: linear-gradient(to right, var(--background) calc(var(--progress) * 100%), var(--accent) 0);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Two rows lie over the video, each with an item at either corner: the methods at the top, on the sides of
+   their views, and the kinds with the description of the chosen one at the bottom. */
+.methods,
+.legend {
+  position: absolute;
+  left: var(--gap-inner);
+  right: var(--gap-inner);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--gap-inner);
+  /* NOTE: Only the buttons take the pointer, so that the divider can be dragged between them. */
+  pointer-events: none;
+}
+
+.methods {
+  top: var(--gap-inner);
+}
+
+.legend {
+  bottom: var(--gap-inner);
+}
+
+.stage button {
+  pointer-events: auto;
+}
+
+/* NOTE: The description is cut short where the video is too narrow for it. */
+.description {
+  overflow: hidden;
+  color: var(--accent);
+  font-size: var(--font-small);
+  font-style: italic;
+  font-weight: bold;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---- buttons ---- */
+
+.buttons button {
+  padding: var(--gap-tight) var(--gap-inner);
+  border: var(--line-thin) solid var(--accent);
+  /* NOTE: The corner radius equals the vertical padding, so that the curve stays within the padding. */
+  border-radius: var(--gap-tight);
+  background: var(--background);
+  color: var(--accent);
+  font: inherit;
+  font-size: var(--font-small);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.buttons button:hover {
+  background: var(--highlight);
+}
+
+.buttons button[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--background);
+}
+
+/* The kinds form one segmented control: equal columns as wide as the widest button. */
+.kinds {
+  flex: none;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+}
+
+/* NOTE: Adjacent buttons share a border, and only the outer corners are round. */
+.kinds button:not(:first-child) {
+  margin-left: calc(-1 * var(--line-thin));
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+
+.kinds button:not(:last-child) {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+/* The scenes form a grid as wide as the video above it. */
+.scenes {
+  display: grid;
+  grid-template-columns: repeat(var(--columns), 1fr);
+  gap: var(--gap-inner);
+}
+
+/* ---- tables (as booktabs in the paper) ---- */
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  border-top: var(--line-thick) solid var(--text);
+  border-bottom: var(--line-thick) solid var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+th,
+td {
+  padding: 0 var(--gap-tight);
+  text-align: right;
+  white-space: nowrap;
+}
+
+th {
+  font-weight: normal;
+  vertical-align: bottom;
+}
+
+/* The column of the model names. */
+thead tr:first-child th:first-child,
+td:first-child {
+  text-align: left;
+}
+
+th.group {
+  position: relative;
+  text-align: center;
+}
+
+/* A rule under a group of columns, cut at both ends as cmidrule(lr). */
+th.group::after {
+  content: "";
+  position: absolute;
+  left: var(--gap-tight);
+  right: var(--gap-tight);
+  bottom: 0;
+  border-bottom: var(--line-thin) solid var(--text);
+}
+
+/* A rule under the header, and between the groups of rows. */
+thead,
+tbody:not(:last-child) {
+  border-bottom: var(--line-thin) solid var(--text);
+}
+
+tr.separated td {
+  border-top: var(--line-thin) solid var(--rule);
+}
+
+tr.ours td {
+  background: var(--highlight);
+}
